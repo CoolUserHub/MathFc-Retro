@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Math FC Retro</title>
+<style>
+  body {
+    background: black;
+    color: lime;
+    font-family: monospace;
+    text-align: center;
+  }
+  canvas {
+    background: #222;
+    display: block;
+    margin: 20px auto;
+    border: 3px solid lime;
+  }
+  #mathProblem {
+    font-size: 24px;
+    margin-top: 10px;
+  }
+  #score {
+    font-size: 20px;
+    margin-top: 5px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+<div id="mathProblem"></div>
+<div id="score">Score: 0</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Player setup
+let player = { x: 180, y: 500, w: 40, h: 40 };
+
+// Ball setup
+let ball = { x: 200, y: 480, w: 20, h: 20, speed: 3 };
+
+// Score & math
+let score = 0;
+let currentProblem = {};
+let inputAnswer = '';
+
+// Generate random math problem
+function generateProblem() {
+  const a = Math.floor(Math.random() * 10) + 1;
+  const b = Math.floor(Math.random() * 10) + 1;
+  const op = ['+', '-', '*'][Math.floor(Math.random() * 3)];
+  let answer;
+  if(op === '+') answer = a + b;
+  if(op === '-') answer = a - b;
+  if(op === '*') answer = a * b;
+  currentProblem = { text: `${a} ${op} ${b} = ?`, answer: answer };
+  document.getElementById('mathProblem').innerText = currentProblem.text;
+}
+
+// Draw player
+function drawPlayer() {
+  ctx.fillStyle = 'lime';
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+}
+
+// Draw ball
+function drawBall() {
+  ctx.fillStyle = 'yellow';
+  ctx.fillRect(ball.x, ball.y, ball.w, ball.h);
+}
+
+// Main game loop
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawPlayer();
+  drawBall();
+
+  // Ball movement
+  ball.y -= ball.speed;
+
+  // Check if ball reaches top
+  if(ball.y < 0) {
+    generateProblem();
+    ball.y = 480;
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+// Keyboard controls
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'ArrowLeft') player.x -= 20;
+  if(e.key === 'ArrowRight') player.x += 20;
+  if(e.key === 'Enter') {
+    if(parseInt(inputAnswer) === currentProblem.answer){
+      score += 1;
+      document.getElementById('score').innerText = `Score: ${score}`;
+      generateProblem();
+      inputAnswer = '';
+    } else {
+      alert('Wrong! Try Again!');
+      inputAnswer = '';
+    }
+  }
+});
+
+// Capture numeric input
+document.addEventListener('keypress', (e) => {
+  if(!isNaN(e.key)) inputAnswer += e.key;
+});
+
+// Initialize game
+generateProblem();
+gameLoop();
+</script>
+
+</body>
+</html>
